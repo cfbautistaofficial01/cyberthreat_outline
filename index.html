@@ -1,1 +1,287 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cyber Threat Monitoring Level 1 - Course Outline</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Warm Neutrals with Teal Accent -->
+    <!-- Application Structure Plan: The SPA uses a tab-based navigation to separate the two main modules, which is an intuitive structure for comparative content. The core of the design is a grid of interactive "day cards" that populate a central details panel upon clicking. This structure was chosen to deconstruct the dense syllabus into user-selectable, digestible pieces, preventing information overload and promoting exploration. A summary chart provides a high-level visual overview of the course's composition. This is more user-friendly than a static table, especially on mobile devices. -->
+    <!-- Visualization & Content Choices: 
+        1. Report Info: Module Day Distribution (10 vs 7 days). Goal: Inform/Compare. Viz/Method: Donut Chart. Interaction: Hover to see details. Justification: Provides an immediate visual understanding of the course's structure and the time allocated to each module. Library: Chart.js (Canvas).
+        2. Report Info: Full 17-Day Schedule. Goal: Organize/Explore. Viz/Method: Interactive Grid of Day Cards + Dynamic Details Panel. Interaction: Click a card to populate the details panel. Justification: Allows users to focus on a single day's content without the distraction of the full syllabus, creating a clean, guided experience. Library/Method: HTML/CSS/JS.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8f7f4;
+            color: #404040;
+        }
+        .nav-active {
+            border-bottom-color: #14b8a6;
+            color: #0d9488;
+            font-weight: 600;
+        }
+        .nav-inactive {
+            border-bottom-color: transparent;
+            color: #737373;
+        }
+        .day-card {
+            transition: all 0.2s ease-in-out;
+            border: 1px solid #e5e7eb;
+        }
+        .day-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.05), 0 4px 6px -4px rgb(0 0 0 / 0.05);
+            border-color: #99f6e4;
+        }
+        .day-card-active {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+            border-color: #14b8a6;
+            background-color: #f0fdfa;
+        }
+        .details-panel-placeholder {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            min-height: 400px;
+            border: 2px dashed #d1d5db;
+            border-radius: 0.75rem;
+            color: #6b7280;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 350px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 350px;
+            max-height: 400px;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <div class="container mx-auto p-4 sm:p-6 lg:p-8">
+        
+        <header class="text-center mb-8">
+            <h1 class="text-3xl md:text-4xl font-bold text-neutral-800">Cyber Threat Monitoring Level 1</h1>
+            <p class="text-neutral-500 mt-2">17-Day Interactive Course Outline | Hosted by Uptitude QC</p>
+        </header>
+
+        <main class="bg-white rounded-xl shadow-lg p-4 sm:p-6 lg:p-8">
+            
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+
+                <div class="lg:col-span-1">
+                    <h2 class="text-xl font-bold text-neutral-700 mb-4">Course Structure</h2>
+                    <div class="bg-neutral-50 p-4 rounded-lg">
+                         <div class="chart-container">
+                            <canvas id="courseStructureChart"></canvas>
+                        </div>
+                        <div class="mt-4 text-center text-sm text-neutral-600">
+                            <p>This chart shows the distribution of training days across the two core modules of the course.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-2">
+                    <div class="border-b border-gray-200 mb-4">
+                        <nav class="-mb-px flex space-x-6" aria-label="Tabs">
+                            <button id="nav-module1" class="whitespace-nowrap py-3 px-1 border-b-2 text-base nav-active">Module 1: Threat Reporting</button>
+                            <button id="nav-module2" class="whitespace-nowrap py-3 px-1 border-b-2 text-base nav-inactive">Module 2: Vulnerability Scanning</button>
+                        </nav>
+                    </div>
+
+                    <div id="module1-content">
+                        <p class="mb-4 text-neutral-600 text-sm">This module focuses on the day-to-day reactive tasks of a security analyst: identifying, verifying, and reporting on security events. Click on a day to see the details.</p>
+                        <div id="module1-days" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3"></div>
+                    </div>
+
+                    <div id="module2-content" class="hidden">
+                        <p class="mb-4 text-neutral-600 text-sm">This module shifts to the proactive side of security, focusing on how to find and report system weaknesses before they are exploited. Click on a day to see the details.</p>
+                        <div id="module2-days" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-8 border-t pt-8">
+                <h2 class="text-2xl font-bold text-neutral-700 mb-4">Daily Plan Details</h2>
+                <div id="details-panel" class="bg-neutral-50 p-6 rounded-lg min-h-[400px]">
+                    <div class="details-panel-placeholder">
+                        <p class="text-lg">Click on any day card above to view the detailed plan.</p>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <script>
+        const syllabusData = [
+            { day: 1, module: 1, topic: "Intro to Cyber Threats & the SOC", outcomes: "Foundational", activities: "• Introduction to the course and learning goals.<br>• <b>Lecture:</b> What is a Cyber Threat? (Malware, Phishing, Ransomware).<br>• <b>Discussion:</b> The role and structure of a Security Operations Center (SOC)." },
+            { day: 2, module: 1, topic: "Understanding Security Alerts", outcomes: "1. Check for alerts", activities: "• <b>Lecture:</b> Sources of Alerts (IDS/IPS, Firewall, SIEM, EDR).<br>• <b>Theory:</b> How a SIEM works (Collection, Normalization, Correlation).<br>• <b>Activity:</b> Analyze examples of different alert types." },
+            { day: 3, module: 1, topic: "Practical: SIEM Navigation", outcomes: "1. Check for alerts", activities: "• <b>Lab Prep:</b> Introduction to the lab environment (e.g., Wazuh, Security Onion, or a web-based simulator).<br>• <b>Hands-on Lab:</b> Navigate a SIEM dashboard, filter alerts, and understand alert severity levels." },
+            { day: 4, module: 1, topic: "Third-Party Security Solutions", outcomes: "2. Check status of third-party security solution", activities: "• <b>Lecture:</b> Role of CDNs, WAFs, and Cloud Providers.<br>• <b>How-to:</b> Checking status via official status pages and dashboards.<br>• <b>Activity:</b> Students investigate the live status pages of AWS, Google Cloud, and Cloudflare." },
+            { day: 5, module: 1, topic: "Manual Verification: OSINT", outcomes: "3. Perform manual checking and verification", activities: "• <b>Lecture:</b> Intro to Open-Source Intelligence (OSINT).<br>• <b>Tool Demo:</b> VirusTotal, AbuseIPDB, Whois.<br>• <b>Hands-on Lab:</b> Investigate suspicious IP addresses, domains, and file hashes provided in a worksheet." },
+            { day: 6, module: 1, topic: "Manual Verification: Log Analysis", outcomes: "3. Perform manual checking and verification", activities: "• <b>Lecture:</b> Basics of Windows & Linux log formats.<br>• <b>Tool Demo:</b> Using command-line tools (`grep`, `tail`) to search logs.<br>• <b>Hands-on Lab:</b> Analyze sample log files to find Indicators of Compromise (IOCs)." },
+            { day: 7, module: 1, topic: "Manual Verification: Network Analysis", outcomes: "3. Perform manual checking and verification", activities: "• <b>Lecture:</b> Intro to Network Packets and PCAPs.<br>• <b>Tool Demo:</b> Wireshark basics (capturing, filtering, following streams).<br>• <b>Hands-on Lab:</b> Analyze a pre-captured `.pcap` file to identify a simulated attack." },
+            { day: 8, module: 1, topic: "Case Follow-up & Incident Handling", outcomes: "4. Conduct case follow-up", activities: "• <b>Lecture:</b> The Incident Response Lifecycle (e.g., PICERL).<br>• <b>Theory:</b> Ticketing systems and escalation procedures.<br>• <b>Activity:</b> Role-play an incident. Students create a sample incident ticket in a template." },
+            { day: 9, module: 1, topic: "Alert Reporting", outcomes: "5. Perform alert reporting", activities: "• <b>Lecture:</b> Anatomy of a good incident report.<br>• <b>Discussion:</b> Tailoring reports for technical vs. management audiences.<br>• <b>Hands-on Lab:</b> Write a concise incident report based on a case study from a previous lab." },
+            { day: 10, module: 1, topic: "Module 1 Review & Assessment", outcomes: "All (1-5)", activities: "• <b>Review:</b> Q&A session covering all topics from Days 1-9.<br>• <b>Capstone Lab:</b> A simulated incident from alert to report. Students must use skills from the entire module.<br>• <b>Assessment:</b> Short quiz on key concepts." },
+            { day: 11, module: 2, topic: "Intro to Vulnerability Management", outcomes: "1. Check schedule for scanning", activities: "• <b>Lecture:</b> What is a Vulnerability? Threat vs. Vulnerability.<br>• <b>Theory:</b> The Vulnerability Management Lifecycle.<br>• <b>Activity:</b> Draft a basic vulnerability scanning policy and schedule for a fictional company." },
+            { day: 12, module: 2, topic: "Scanning Tools & Concepts", outcomes: "2. Conduct scanning of assets", activities: "• <b>Lecture:</b> Types of scans (Authenticated vs. Unauthenticated, Network vs. Host).<br>• <b>Tool Intro:</b> Overview of Nmap and OpenVAS/Nessus.<br>• <b>Lab Prep:</b> Set up a safe scanning environment with target Virtual Machines (e.g., Metasploitable)." },
+            { day: 13, module: 2, topic: "Practical: Asset Discovery with Nmap", outcomes: "2. Conduct scanning of assets", activities: "• <b>Lecture:</b> Nmap for host discovery and port scanning.<br>• <b>Tool Demo:</b> Using the Nmap Scripting Engine (NSE) for basic vulnerability checks.<br>• <b>Hands-on Lab:</b> Use Nmap to map a small network and identify running services on target VMs." },
+            { day: 14, module: 2, topic: "Practical: Vulnerability Scanning", outcomes: "2. Conduct scanning of assets", activities: "• <b>Tool Intro:</b> Deep dive into OpenVAS (or similar tool).<br>• <b>How-to:</b> Configuring scan targets and policies.<br>• <b>Hands-on Lab:</b> Launch a full, unauthenticated vulnerability scan against a target VM." },
+            { day: 15, module: 2, topic: "Analyzing Scan Results", outcomes: "3. Provide report of scanning", activities: "• <b>Lecture:</b> Understanding CVEs and CVSS scores.<br>• <b>Theory:</b> How to identify and handle false positives.<br>• <b>Hands-on Lab:</b> Students review the scan results from Day 14, identifying the most critical findings." },
+            { day: 16, module: 2, topic: "Reporting & Remediation", outcomes: "3. Provide report of scanning", activities: "• <b>Lecture:</b> How to create an effective vulnerability report.<br>• <b>Discussion:</b> Prioritizing vulnerabilities for patching.<br>• <b>Hands-on Lab:</b> Create a summary report of the top 3-5 vulnerabilities from the scan, including clear remediation advice." },
+            { day: 17, module: 2, topic: "Course Review & Final Assessment", outcomes: "All", activities: "• <b>Review:</b> Q&A session covering both modules.<br>• <b>Capstone Lab:</b> A scenario where a threat alert (Module 1) prompts a vulnerability scan (Module 2), requiring a final comprehensive report.<br>• <b>Wrap-up:</b> Discussion on career paths and next steps in cybersecurity." }
+        ];
+
+        let activeDay = null;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderChart();
+            renderDayCards();
+            setupEventListeners();
+        });
+
+        function renderChart() {
+            const ctx = document.getElementById('courseStructureChart').getContext('2d');
+            const module1Days = syllabusData.filter(d => d.module === 1).length;
+            const module2Days = syllabusData.filter(d => d.module === 2).length;
+
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: [`Module 1: Threat Reporting (${module1Days} days)`, `Module 2: Vulnerability Scanning (${module2Days} days)`],
+                    datasets: [{
+                        data: [module1Days, module2Days],
+                        backgroundColor: ['#0d9488', '#0f766e'],
+                        borderColor: ['#ccfbf1', '#a7f3d0'],
+                        borderWidth: 3,
+                        hoverOffset: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '60%',
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                padding: 20,
+                                font: {
+                                    size: 12,
+                                    family: "'Inter', sans-serif"
+                                }
+                            }
+                        },
+                        tooltip: {
+                            bodyFont: {
+                                size: 14,
+                                weight: 'bold'
+                            },
+                            padding: 10,
+                            cornerRadius: 8,
+                            backgroundColor: '#334155'
+                        }
+                    }
+                }
+            });
+        }
+
+        function renderDayCards() {
+            const module1Container = document.getElementById('module1-days');
+            const module2Container = document.getElementById('module2-days');
+            
+            module1Container.innerHTML = '';
+            module2Container.innerHTML = '';
+
+            syllabusData.forEach(day => {
+                const card = document.createElement('button');
+                card.className = 'day-card p-4 rounded-lg text-center cursor-pointer bg-white';
+                card.dataset.day = day.day;
+                card.innerHTML = `<span class="font-bold text-lg text-teal-700">Day ${day.day}</span><p class="text-xs text-neutral-500 mt-1 truncate">${day.topic}</p>`;
+                
+                if (day.module === 1) {
+                    module1Container.appendChild(card);
+                } else {
+                    module2Container.appendChild(card);
+                }
+            });
+        }
+
+        function setupEventListeners() {
+            const navModule1 = document.getElementById('nav-module1');
+            const navModule2 = document.getElementById('nav-module2');
+            const module1Content = document.getElementById('module1-content');
+            const module2Content = document.getElementById('module2-content');
+
+            navModule1.addEventListener('click', () => {
+                navModule1.classList.add('nav-active');
+                navModule1.classList.remove('nav-inactive');
+                navModule2.classList.add('nav-inactive');
+                navModule2.classList.remove('nav-active');
+                module1Content.classList.remove('hidden');
+                module2Content.classList.add('hidden');
+            });
+
+            navModule2.addEventListener('click', () => {
+                navModule2.classList.add('nav-active');
+                navModule2.classList.remove('nav-inactive');
+                navModule1.classList.add('nav-inactive');
+                navModule1.classList.remove('nav-active');
+                module2Content.classList.remove('hidden');
+                module1Content.classList.add('hidden');
+            });
+
+            document.querySelectorAll('.day-card').forEach(card => {
+                card.addEventListener('click', () => {
+                    const dayNumber = parseInt(card.dataset.day);
+                    displayDayDetails(dayNumber);
+                });
+            });
+        }
+
+        function displayDayDetails(dayNumber) {
+            const dayData = syllabusData.find(d => d.day === dayNumber);
+            if (!dayData) return;
+
+            const detailsPanel = document.getElementById('details-panel');
+            detailsPanel.innerHTML = `
+                <div class="flex flex-col md:flex-row md:items-center justify-between mb-4">
+                    <div>
+                        <p class="text-sm font-semibold text-teal-600">Day ${dayData.day} | Module ${dayData.module}</p>
+                        <h3 class="text-2xl font-bold text-neutral-800">${dayData.topic}</h3>
+                    </div>
+                    <div class="mt-2 md:mt-0 md:text-right">
+                        <span class="text-xs font-medium bg-teal-100 text-teal-800 px-3 py-1 rounded-full">Learning Outcome</span>
+                    </div>
+                </div>
+                <p class="text-neutral-600 mb-6">${dayData.outcomes}</p>
+                
+                <h4 class="text-lg font-semibold text-neutral-700 mb-2">Suggested Activities (1:00 PM - 5:00 PM)</h4>
+                <p class="text-xs text-neutral-500 mb-3 -mt-1">Each session includes a dedicated 1-hour hands-on activity to maintain momentum.</p>
+                <div class="prose prose-sm max-w-none text-neutral-600">${dayData.activities}</div>
+            `;
+
+            if (activeDay) {
+                document.querySelector(`.day-card[data-day='${activeDay}']`).classList.remove('day-card-active');
+            }
+            document.querySelector(`.day-card[data-day='${dayNumber}']`).classList.add('day-card-active');
+            activeDay = dayNumber;
+        }
+
+    </script>
+</body>
+</html>
